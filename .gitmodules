@@ -1,0 +1,6 @@
+[submodule "pim-sim"]
+	path = third_party/pim-sim
+	url = https://github.com/SAITPublic/PIMSimulator
+[submodule "pytorch"]
+	path = third_party/pytorch
+	url = https://github.com/pytorch/pytorch.git
