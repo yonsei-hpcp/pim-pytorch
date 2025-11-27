@@ -1,5 +1,5 @@
 diff --git a/aten/src/ATen/native/Blas.cpp b/aten/src/ATen/native/Blas.cpp
-index 49366151ae6..caf1f5793c5 100644
+index 49366151ae6..7a6a8257608 100644
 --- a/aten/src/ATen/native/Blas.cpp
 +++ b/aten/src/ATen/native/Blas.cpp
 @@ -66,6 +66,7 @@ static constexpr inline bool lda_cond(int64_t m, int64_t n, int64_t lda) {
@@ -18,7 +18,7 @@ index 49366151ae6..caf1f5793c5 100644
        auto r_stride = result.stride(0);
        AT_DISPATCH_ALL_TYPES_AND_COMPLEX_AND2(kBFloat16, kHalf, mat.scalar_type(), "addmv_impl_cpu", [&] {
          auto beta = beta_.to<scalar_t>();
-@@ -131,6 +133,7 @@ Tensor &mv_out(const Tensor &self, const Tensor &vec, Tensor& result) {
+@@ -131,11 +133,17 @@ Tensor &mv_out(const Tensor &self, const Tensor &vec, Tensor& result) {
  }
  
  Tensor mv(const Tensor &self, const Tensor &vec) {
@@ -26,6 +26,16 @@ index 49366151ae6..caf1f5793c5 100644
    Tensor result = at::empty({self.size(0)}, vec.options());
    //inplace version is more efficient if we can use it
    return at::addmv_(result, self, vec, 0, 1);
+ }
+ 
++Tensor mv_yonsei(const Tensor &self, const Tensor &vec) {
++  // yeonan
++  return mv(self, vec);
++}
++
+ static inline void dot_check(const Tensor& self, const Tensor& other) {
+   TORCH_CHECK(
+       self.dim() == 1 && other.dim() == 1,
 diff --git a/aten/src/ATen/native/BlasKernel.cpp b/aten/src/ATen/native/BlasKernel.cpp
 index 5f3976bd18d..dadc2b8daba 100644
 --- a/aten/src/ATen/native/BlasKernel.cpp
@@ -38,6 +48,21 @@ index 5f3976bd18d..dadc2b8daba 100644
      TORCH_CHECK(lda >= std::max<int64_t>(1L, m), "lda should be at least max(1,", m, "), but have ", lda);
      int i_m = (int)m;
      int i_n = (int)n;
+diff --git a/aten/src/ATen/native/native_functions.yaml b/aten/src/ATen/native/native_functions.yaml
+index abb061afc5c..2bd53ffa664 100644
+--- a/aten/src/ATen/native/native_functions.yaml
++++ b/aten/src/ATen/native/native_functions.yaml
+@@ -4344,6 +4344,10 @@
+     CompositeExplicitAutograd: mv
+     SparseCPU, SparseCUDA: mv_sparse
+ 
++- func: mv_yonsei(Tensor self, Tensor vec) -> Tensor
++  dispatch:
++    CompositeExplicitAutograd: mv_yonsei
++
+ - func: mv.out(Tensor self, Tensor vec, *, Tensor(a!) out) -> Tensor(a!)
+   dispatch:
+     CompositeExplicitAutograd: mv_out
 diff --git a/torch/csrc/stub.c b/torch/csrc/stub.c
 index fb132203fb8..48766d647fb 100644
 --- a/torch/csrc/stub.c

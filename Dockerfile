@@ -2,7 +2,7 @@ FROM ubuntu:22.04
 
 # install packages
 RUN apt update && apt upgrade -y
-RUN apt install -y cmake g++ git python3 unzip vim wget
+RUN apt install -y cmake g++ git libgtest-dev scons vim wget
 
 # copy the pytorch directory from host-side to image-side
 COPY ./third_party/pytorch /root/pytorch
@@ -30,6 +30,15 @@ RUN bash -c "source /root/miniconda3/bin/activate && conda activate pim-pytorch 
 # add conda initalization scripts to `.bashrc`
 RUN echo "source /root/miniconda3/bin/activate" >> /root/.bashrc
 RUN echo "conda activate pim-pytorch" >> /root/.bashrc
+
+# copy the pim-sim directory from host-side to image-side
+COPY ./third_party/pim-sim /root/pim-sim
+
+# change the working directory into the pim-sim directory
+WORKDIR /root/pim-sim
+
+# build pim-sim
+RUN bash -c "source /root/miniconda3/bin/activate && scons"
 
 # set the default working directory to root's home directory
 WORKDIR /root
