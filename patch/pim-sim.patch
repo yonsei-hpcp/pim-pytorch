@@ -1,0 +1,208 @@
+diff --git a/lib/npy.h b/lib/npy.h
+index 2a40f00..bcd069d 100644
+--- a/lib/npy.h
++++ b/lib/npy.h
+@@ -29,6 +29,7 @@
+ #include <cstring>
+ #include <fstream>
+ #include <iostream>
++#include <iterator>
+ #include <regex>
+ #include <sstream>
+ #include <stdexcept>
+diff --git a/src/PIMCmd.h b/src/PIMCmd.h
+index 3af4839..f000a10 100644
+--- a/src/PIMCmd.h
++++ b/src/PIMCmd.h
+@@ -14,6 +14,7 @@
+ #define __PIM_CMD_HPP__
+ 
+ #include <bitset>
++#include <cstdint>
+ #include <iostream>
+ #include <sstream>
+ #include <string>
+diff --git a/src/tests/KernelAddrGen.cpp b/src/tests/KernelAddrGen.cpp
+index e228ddc..350baf8 100644
+--- a/src/tests/KernelAddrGen.cpp
++++ b/src/tests/KernelAddrGen.cpp
+@@ -13,7 +13,7 @@
+ #include <iomanip>
+ 
+ #include "AddressMapping.h"
+-#include "tests/PIMKernel.h"
++#include "PIMKernel.h"
+ 
+ unsigned PIMAddrManager::maskByBit(unsigned value, int start, int end)
+ {
+diff --git a/src/tests/KernelTestCases.cpp b/src/tests/KernelTestCases.cpp
+index 4d30fdb..e6d5715 100644
+--- a/src/tests/KernelTestCases.cpp
++++ b/src/tests/KernelTestCases.cpp
+@@ -10,10 +10,10 @@
+  * only)
+  **************************************************************************************************/
+ 
+-#include "tests/KernelTestCases.h"
++#include "KernelTestCases.h"
+ 
+ #include "gtest/gtest.h"
+-#include "tests/PIMKernel.h"
++#include "PIMKernel.h"
+ 
+ /*
+  * PIMKernelTest:
+diff --git a/src/tests/KernelTestCases.h b/src/tests/KernelTestCases.h
+index 9d25582..21b02a0 100644
+--- a/src/tests/KernelTestCases.h
++++ b/src/tests/KernelTestCases.h
+@@ -16,7 +16,7 @@
+ #include <memory>
+ #include <vector>
+ 
+-#include "tests/TestCases.h"
++#include "TestCases.h"
+ 
+ using namespace DRAMSim;
+ 
+diff --git a/src/tests/MainTest.cpp b/src/tests/MainTest.cpp
+index 9216d81..4a53051 100644
+--- a/src/tests/MainTest.cpp
++++ b/src/tests/MainTest.cpp
+@@ -20,8 +20,8 @@
+ #include "Burst.h"
+ #include "MultiChannelMemorySystem.h"
+ #include "gtest/gtest.h"
+-#include "tests/PIMKernel.h"
+-#include "tests/TestCases.h"
++#include "PIMKernel.h"
++#include "TestCases.h"
+ 
+ using namespace std;
+ 
+diff --git a/src/tests/MemTestCases.cpp b/src/tests/MemTestCases.cpp
+index a7cf008..2a9e7d5 100644
+--- a/src/tests/MemTestCases.cpp
++++ b/src/tests/MemTestCases.cpp
+@@ -11,7 +11,7 @@
+  **************************************************************************************************/
+ 
+ #include "gtest/gtest.h"
+-#include "tests/TestCases.h"
++#include "TestCases.h"
+ 
+ /*
+  * MemTest:
+diff --git a/src/tests/PIMBenchTestCases.cpp b/src/tests/PIMBenchTestCases.cpp
+index 382a10a..8896cc1 100644
+--- a/src/tests/PIMBenchTestCases.cpp
++++ b/src/tests/PIMBenchTestCases.cpp
+@@ -10,7 +10,7 @@
+  * only)
+  **************************************************************************************************/
+ 
+-#include "tests/PIMBenchTestCases.h"
++#include "PIMBenchTestCases.h"
+ 
+ #include "gtest/gtest.h"
+ 
+diff --git a/src/tests/PIMBenchTestCases.h b/src/tests/PIMBenchTestCases.h
+index c546de7..ce927e9 100644
+--- a/src/tests/PIMBenchTestCases.h
++++ b/src/tests/PIMBenchTestCases.h
+@@ -16,7 +16,7 @@
+ #include <memory>
+ #include <string>
+ 
+-#include "tests/TestCases.h"
++#include "TestCases.h"
+ 
+ using namespace DRAMSim;
+ 
+diff --git a/src/tests/PIMCmdGen.cpp b/src/tests/PIMCmdGen.cpp
+index e584266..fd49675 100644
+--- a/src/tests/PIMCmdGen.cpp
++++ b/src/tests/PIMCmdGen.cpp
+@@ -10,7 +10,7 @@
+  * only)
+  **************************************************************************************************/
+ 
+-#include "tests/PIMCmdGen.h"
++#include "PIMCmdGen.h"
+ 
+ #include <memory>
+ 
+diff --git a/src/tests/PIMCmdGen.h b/src/tests/PIMCmdGen.h
+index c85e45b..d59729e 100644
+--- a/src/tests/PIMCmdGen.h
++++ b/src/tests/PIMCmdGen.h
+@@ -18,7 +18,7 @@
+ #include "MultiChannelMemorySystem.h"
+ #include "PIMCmd.h"
+ #include "SystemConfiguration.h"
+-#include "tests/KernelAddrGen.h"
++#include "KernelAddrGen.h"
+ 
+ using namespace std;
+ using namespace DRAMSim;
+diff --git a/src/tests/PIMKernel.cpp b/src/tests/PIMKernel.cpp
+index c4ca685..46488c5 100644
+--- a/src/tests/PIMKernel.cpp
++++ b/src/tests/PIMKernel.cpp
+@@ -10,13 +10,13 @@
+  * only)
+  **************************************************************************************************/
+ 
+-#include "tests/PIMKernel.h"
++#include "PIMKernel.h"
+ 
+ #include <iomanip>
+ #include <string>
+ 
+ #include "AddressMapping.h"
+-#include "tests/PIMCmdGen.h"
++#include "PIMCmdGen.h"
+ 
+ void PIMKernel::runPIM()
+ {
+diff --git a/src/tests/PIMKernel.h b/src/tests/PIMKernel.h
+index ce4f4f6..d5ad31d 100644
+--- a/src/tests/PIMKernel.h
++++ b/src/tests/PIMKernel.h
+@@ -21,7 +21,14 @@
+ #include "MultiChannelMemorySystem.h"
+ #include "PIMCmd.h"
+ #include "SystemConfiguration.h"
+-#include "tests/KernelAddrGen.h"
++#include "KernelAddrGen.h"
++
++namespace at {
++class Tensor;
++namespace native {
++void run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v);
++}
++}
+ 
+ using namespace std;
+ using namespace DRAMSim;
+@@ -29,6 +36,7 @@ using namespace DRAMSim;
+ class PIMKernel
+ {
+   public:
++    friend void at::native::run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v);
+     PIMKernel(shared_ptr<MultiChannelMemorySystem> mem, int num_pim_chan, int num_pim_rank)
+         : mem_(mem),
+           num_pim_chans_(num_pim_chan),
+diff --git a/src/tests/TestCases.h b/src/tests/TestCases.h
+index 4b2ef72..230e970 100644
+--- a/src/tests/TestCases.h
++++ b/src/tests/TestCases.h
+@@ -22,7 +22,7 @@
+ #include "Burst.h"
+ #include "FP16.h"
+ #include "gtest/gtest.h"
+-#include "tests/PIMKernel.h"
++#include "PIMKernel.h"
+ 
+ using namespace DRAMSim;
+ 
