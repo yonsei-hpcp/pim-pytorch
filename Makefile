@@ -14,7 +14,10 @@ build-pim-sim:
 	./util/build-pim-sim.sh
 
 clean-pim-sim:
-	./util/clean-pim-sim.sh
+	cd ./third_party/pim-sim && rm -rf bin/
+	cd ./third_party/pim-sim && rm -rf libdramsim/
+	cd ./third_party/pim-sim && rm -f .sconsign.dblite
+	cd ./third_party/pim-sim && rm -f sim
 
 run-pytorch:
 	./util/run-pytorch.sh
