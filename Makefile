@@ -1,9 +1,10 @@
-SIMPLE_SEMAPHOR  = ./third_party/PATCHED_PIM_PYTORCH
-
 all:
 	./util/setup.sh
 	./util/build-pytorch.sh
 	./util/build-pim-sim.sh
+
+setup:
+	./util/setup.sh
 
 build-pytorch:
 	./util/setup.sh
@@ -12,6 +13,9 @@ build-pytorch:
 build-pim-sim:
 	./util/setup.sh
 	./util/build-pim-sim.sh
+
+clean-pytorch:
+	cd ./third_party/pytorch && rm -rf build/
 
 clean-pim-sim:
 	cd ./third_party/pim-sim && rm -rf bin/
