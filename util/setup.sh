@@ -28,5 +28,22 @@ if [ ! -d $REPO_DIR/miniconda3 ]; then
   conda create -y -n pim-pytorch python=3.10
 fi
 
-cp $REPO_DIR/src/yonsei.cpp $REPO_DIR/third_party/pytorch/aten/src/ATen/native/
-cp $REPO_DIR/src/yonsei.h $REPO_DIR/third_party/pytorch/aten/src/ATen/native/
+# copy our files into the pytorch directory
+cp $REPO_DIR/src/yonsei.cpp $REPO_DIR/third_party/pytorch/aten/src/ATen/native
+cp $REPO_DIR/src/yonsei.h $REPO_DIR/third_party/pytorch/aten/src/ATen/native
+
+# copy the pim-sim files into the pytorch directory
+mkdir -p $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim
+cp $REPO_DIR/third_party/pim-sim/lib/*h $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim
+cp $REPO_DIR/third_party/pim-sim/src/*cpp $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim
+cp $REPO_DIR/third_party/pim-sim/src/*h $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim
+cp $REPO_DIR/third_party/pim-sim/src/tests/*cpp $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim
+cp $REPO_DIR/third_party/pim-sim/src/tests/*h $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim
+
+rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/KernelTestCases.h
+rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/KernelTestCases.cpp
+rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/MainTest.cpp
+rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/MemTestCases.cpp
+rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/PIMBenchTestCases.h
+rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/PIMBenchTestCases.cpp
+rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/TestCases.h

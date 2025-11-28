@@ -8,3 +8,6 @@ REPO_DIR=$(realpath $REPO_DIR)
 
 cd $REPO_DIR/third_party/pytorch
 git diff ./ > ../../patch/pytorch.patch
+
+cd $REPO_DIR/third_party/pim-sim
+git diff ./ > ../../patch/pim-sim.patch

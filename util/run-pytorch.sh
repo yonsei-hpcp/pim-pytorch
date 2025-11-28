@@ -10,9 +10,9 @@ source $REPO_DIR/miniconda3/bin/activate
 conda activate pim-pytorch
 python -c "\
 import torch;
-m = torch.randn(2, 3);
+m = torch.randn(4096, 1024);
 print(m);
-v = torch.randn(3);
+v = torch.randn(1024);
 print(v);
 print(torch.mv(m, v));
 print(torch.mv_yonsei(m, v));
