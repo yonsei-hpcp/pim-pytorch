@@ -1,1 +1,3 @@
 *.swp
+miniconda3/
+third_party/PATCHED_PIM_PYTORCH
