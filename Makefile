@@ -7,11 +7,9 @@ setup:
 	./util/setup.sh
 
 build-pytorch:
-	./util/setup.sh
 	./util/build-pytorch.sh
 
 build-pim-sim:
-	./util/setup.sh
 	./util/build-pim-sim.sh
 
 clean-pytorch:
