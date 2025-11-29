@@ -40,10 +40,11 @@ cp $REPO_DIR/third_party/pim-sim/src/*h $REPO_DIR/third_party/pytorch/aten/src/A
 cp $REPO_DIR/third_party/pim-sim/src/tests/*cpp $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim
 cp $REPO_DIR/third_party/pim-sim/src/tests/*h $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim
 
-rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/KernelTestCases.h
+# remove unnecessary files that cause compilation error
 rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/KernelTestCases.cpp
+rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/KernelTestCases.h
 rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/MainTest.cpp
 rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/MemTestCases.cpp
-rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/PIMBenchTestCases.h
 rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/PIMBenchTestCases.cpp
+rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/PIMBenchTestCases.h
 rm -f $REPO_DIR/third_party/pytorch/aten/src/ATen/native/pim-sim/TestCases.h

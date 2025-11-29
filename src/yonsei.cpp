@@ -6,65 +6,25 @@
 #include <ATen/native/pim-sim/KernelAddrGen.h>
 #include <ATen/native/pim-sim/MultiChannelMemorySystem.h>
 
+#include <ATen/ops/empty.h>
+
 #include <cstdio>
 #include <filesystem>
 
 namespace at {
 namespace native {
 
-Tensor yonsei(const Tensor &self, const Tensor &vec){
-  long int m = 0;
-  long int n = 0;
-  float *data_m = nullptr;
-  float *data_v = nullptr;
+Tensor Yonsei::yonsei(const Tensor &self, const Tensor &vec){
+  long int m = self.size(0);
+  long int n = self.size(1);
 
-  read_tensor(self, vec, m, n, data_m, data_v);
+  Tensor mv = at::empty({m}, vec.options());
+  run_hbm_pim(m, n, self, vec, mv);
 
-  run_hbm_pim(m, n, data_m, data_v);
-
-  delete[] data_m;
-  delete[] data_v;
-
-  return self;
+  return mv;
 }
 
-void read_tensor(const Tensor &self, const Tensor &vec, long int &m, long int &n, float *&data_m, float *&data_v) {
-  m = self.size(0);
-  n = self.size(1);
-
-  data_m = new float[m * n];
-  for (auto i = 0; i < m; ++i) {
-    for (auto j = 0; j < n; ++j) {
-      auto idx = i * n + j;
-      data_m[idx] = *(self.const_data_ptr<float>() + idx);
-    }
-  }
-
-  data_v = new float[n];
-  for (auto j = 0; j < n; ++j) {
-      data_v[j] = *(vec.const_data_ptr<float>() + j);
-  }
-
-  printf("yonsei m %ld\n", m);
-  printf("yonsei n %ld\n", n);
-
-  // for (auto i = 0; i < m; ++i) {
-  //   for (auto j = 0; j < n; ++j) {
-  //     auto idx = i * n + j;
-  //     printf("yonsei matrix ");
-  //     printf("(%d, %d) --> %lf\n", i, j, data_m[idx]);
-  //   }
-  // }
-
-  // for (auto j = 0; j < n; ++j) {
-  //   printf("yonsei vector ");
-  //   printf("%d --> %lf\n", j, data_v[j]);
-  // }
-
-  return;
-}
-
-void run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v) {
+void Yonsei::run_hbm_pim(long int m, long int n, const Tensor &self, const Tensor &vec, Tensor &mv) {
 // similar to `TEST_F(PIMKernelFixture, gemv)` function in `KernelTestCases.h`
   std::shared_ptr<MultiChannelMemorySystem> mem = make_shared<MultiChannelMemorySystem>(
     "./third_party/pim-sim/ini/HBM2_samsung_2M_16B_x64.ini", // deviceIniFilename
@@ -107,14 +67,14 @@ void run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v) {
             int d_idx = (y + tiled_y + grfb_idx) * (input_dim / HBM_PIM_SIMD_WIDTH) + x + grfa_idx;
             // printf("yonsei y %d x %d tiled_y %d grfb_idx %d grfa_idx %d d_idx %d addr 0x%lx\n", y, x, tiled_y, grfb_idx, grfa_idx, d_idx, addr);
             data_m_burst[d_idx].set(
-              convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  0]), convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  1]),
-              convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  2]), convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  3]),
-              convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  4]), convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  5]),
-              convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  6]), convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  7]),
-              convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  8]), convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx +  9]),
-              convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx + 10]), convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx + 11]),
-              convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx + 12]), convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx + 13]),
-              convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx + 14]), convertF2H(data_m[HBM_PIM_SIMD_WIDTH * d_idx + 15])
+              convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  0)), convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  1)),
+              convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  2)), convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  3)),
+              convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  4)), convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  5)),
+              convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  6)), convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  7)),
+              convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  8)), convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx +  9)),
+              convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx + 10)), convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx + 11)),
+              convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx + 12)), convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx + 13)),
+              convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx + 14)), convertF2H(*(self.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * d_idx + 15))
             );
             // printf("yonsei burst %s\n", burst.fp16ToStr().c_str());
             kernel->mem_->addTransaction(true, addr, &data_m_burst[d_idx]);
@@ -163,14 +123,14 @@ void run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v) {
                   b * kernel->num_grfA_ * num_input_tiles + i * kernel->num_grfA_ + gidx;
               // printf("yonsei j %d b %d i %d ch_idx %d ra_idx %d gidx %d input_idx %d addr 0x%lx\n", j, b, i, ch_idx, ra_idx, gidx, input_idx, addr);
               data_v_burst[input_idx].set(
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  0]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  1]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  2]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  3]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  4]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  5]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  6]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  7]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  8]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  9]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 10]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 11]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 12]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 13]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 14]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 15])
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  0)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  1)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  2)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  3)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  4)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  5)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  6)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  7)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  8)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  9)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 10)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 11)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 12)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 13)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 14)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 15))
               );
               // printf("yonsei burst %s\n", data_v_burst[input_idx].fp16ToStr().c_str());
               kernel->mem_->addTransaction(true, addr, str, &data_v_burst[input_idx]);
@@ -197,14 +157,14 @@ void run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v) {
                   b * kernel->num_grfA_ * num_input_tiles + i * kernel->num_grfA_ + gidx;
               // printf("yonsei j %d b %d i %d ch_idx %d ra_idx %d gidx %d input_idx %d addr 0x%lx\n", j, b, i, ch_idx, ra_idx, gidx, input_idx, addr);
               data_v_burst[input_idx].set(
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  0]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  1]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  2]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  3]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  4]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  5]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  6]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  7]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  8]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx +  9]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 10]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 11]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 12]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 13]),
-                convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 14]), convertF2H(data_v[HBM_PIM_SIMD_WIDTH * input_idx + 15])
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  0)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  1)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  2)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  3)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  4)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  5)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  6)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  7)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  8)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx +  9)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 10)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 11)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 12)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 13)),
+                convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 14)), convertF2H(*(vec.const_data_ptr<float>() + HBM_PIM_SIMD_WIDTH * input_idx + 15))
               );
               // printf("yonsei burst %s\n", data_v_burst[input_idx].fp16ToStr().c_str());
               kernel->mem_->addTransaction(true, addr, str, &data_v_burst[input_idx]);
@@ -269,12 +229,13 @@ void run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v) {
 
   for (int x = 0; x < (output_dim * batch_size); ++x) {
     // printf("yonsei x %d sum %f batch %s\n", x, convertH2F(data_mv_burst[x].fp16ReduceSum()), data_mv_burst[x].fp16ToStr().c_str());
-    printf("yonsei x %d rst %f\n", x, convertH2F(data_mv_burst[x].fp16ReduceSum()));
+    *(mv.mutable_data_ptr<float>() + x) = convertH2F(data_mv_burst[x].fp16ReduceSum());
+    // printf("yonsei x %d rst %f %f\n", x, convertH2F(data_mv_burst[x].fp16ReduceSum()), *(mv.const_data_ptr<float>() + x));
   }
 
-  // delete[] data_m_burst;
-  // delete[] data_v_burst;
-  // delete[] data_mv_burst;
+  delete[] data_m_burst;
+  delete[] data_v_burst;
+  delete[] data_mv_burst;
 
   return;
 }

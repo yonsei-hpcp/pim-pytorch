@@ -14,6 +14,6 @@ m = torch.randn(4096, 1024);
 print(m);
 v = torch.randn(1024);
 print(v);
-print(torch.mv(m, v));
-print(torch.mv_yonsei(m, v));
+print(\"cpu\", torch.mv(m, v));
+print(\"pim\", torch.mv_yonsei(m, v));
 "

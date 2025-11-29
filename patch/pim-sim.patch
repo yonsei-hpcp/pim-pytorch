@@ -22,6 +22,33 @@ index 3af4839..f000a10 100644
  #include <iostream>
  #include <sstream>
  #include <string>
+diff --git a/src/PrintMacros.h b/src/PrintMacros.h
+index 58da09c..795ff73 100644
+--- a/src/PrintMacros.h
++++ b/src/PrintMacros.h
+@@ -46,7 +46,8 @@ extern std::string SIM_TRACE_FILE;
+ #define MAGENTA "\x1B[0;35m"
+ #define CYAN "\x1B[0;36m"
+ #define GRAY "\x1b[90m"
+-#define END "\x1B[0m"
++// rename END to ENDD to prevent a duplication with the Pytorch's macro
++#define ENDD "\x1B[0m"
+ 
+ using std::ostream;
+ 
+diff --git a/src/Rank.h b/src/Rank.h
+index 1f22f13..3afd2af 100644
+--- a/src/Rank.h
++++ b/src/Rank.h
+@@ -103,7 +103,7 @@ class Rank : public SimulatorObject
+         switch (mode_)
+         {
+             case dramMode::SB:
+-                return END;
++                return ENDD;
+             case dramMode::HAB:
+                 return GREEN;
+             case dramMode::HAB_PIM:
 diff --git a/src/tests/KernelAddrGen.cpp b/src/tests/KernelAddrGen.cpp
 index e228ddc..350baf8 100644
 --- a/src/tests/KernelAddrGen.cpp
@@ -166,7 +193,7 @@ index c4ca685..46488c5 100644
  void PIMKernel::runPIM()
  {
 diff --git a/src/tests/PIMKernel.h b/src/tests/PIMKernel.h
-index ce4f4f6..d5ad31d 100644
+index ce4f4f6..d6dd221 100644
 --- a/src/tests/PIMKernel.h
 +++ b/src/tests/PIMKernel.h
 @@ -21,7 +21,14 @@
@@ -179,7 +206,7 @@ index ce4f4f6..d5ad31d 100644
 +namespace at {
 +class Tensor;
 +namespace native {
-+void run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v);
++class Yonsei;
 +}
 +}
  
@@ -189,7 +216,7 @@ index ce4f4f6..d5ad31d 100644
  class PIMKernel
  {
    public:
-+    friend void at::native::run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v);
++    friend class at::native::Yonsei;
      PIMKernel(shared_ptr<MultiChannelMemorySystem> mem, int num_pim_chan, int num_pim_rank)
          : mem_(mem),
            num_pim_chans_(num_pim_chan),

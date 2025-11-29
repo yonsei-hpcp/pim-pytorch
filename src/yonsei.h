@@ -1,3 +1,6 @@
+#ifndef __YONSEI_H__
+#define __YONSEI_H__
+
 #include <ATen/Tensor.h>
 
 #define HBM_PIM_SIMD_WIDTH 16
@@ -7,9 +10,13 @@
 namespace at {
 namespace native {
 
-Tensor yonsei(const Tensor &self, const Tensor &vec);
-void read_tensor(const Tensor &self, const Tensor &vec, long int &m, long int &n, float *&data_m, float *&data_v);
-void run_hbm_pim(long int m, long int n, float *&data_m, float *&data_v);
+class Yonsei {
+public:
+  Tensor yonsei(const Tensor &self, const Tensor &vec);
+  void run_hbm_pim(long int m, long int n, const Tensor &self, const Tensor &vec, Tensor &mv);
+};
 
 }
 }
+
+#endif

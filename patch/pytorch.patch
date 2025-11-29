@@ -33,7 +33,7 @@ index 6c095680733..3c3fd357e35 100644
  endif()
  
 diff --git a/aten/src/ATen/native/Blas.cpp b/aten/src/ATen/native/Blas.cpp
-index 49366151ae6..65aded625a1 100644
+index 49366151ae6..a0c48df1a83 100644
 --- a/aten/src/ATen/native/Blas.cpp
 +++ b/aten/src/ATen/native/Blas.cpp
 @@ -35,6 +35,8 @@
@@ -61,7 +61,7 @@ index 49366151ae6..65aded625a1 100644
        auto r_stride = result.stride(0);
        AT_DISPATCH_ALL_TYPES_AND_COMPLEX_AND2(kBFloat16, kHalf, mat.scalar_type(), "addmv_impl_cpu", [&] {
          auto beta = beta_.to<scalar_t>();
-@@ -131,11 +135,18 @@ Tensor &mv_out(const Tensor &self, const Tensor &vec, Tensor& result) {
+@@ -131,11 +135,20 @@ Tensor &mv_out(const Tensor &self, const Tensor &vec, Tensor& result) {
  }
  
  Tensor mv(const Tensor &self, const Tensor &vec) {
@@ -73,8 +73,10 @@ index 49366151ae6..65aded625a1 100644
  
 +Tensor mv_yonsei(const Tensor &self, const Tensor &vec) {
 +  // yeonan
-+  yonsei(self, vec);
-+  return mv(self, vec);
++  at::native::Yonsei *yonsei = new at::native::Yonsei();
++  Tensor result = yonsei->yonsei(self, vec);
++  delete yonsei;
++  return result;
 +}
 +
  static inline void dot_check(const Tensor& self, const Tensor& other) {
