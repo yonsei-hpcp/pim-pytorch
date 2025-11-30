@@ -14,21 +14,16 @@
 namespace at {
 namespace native {
 
-Tensor Yonsei::yonsei(const Tensor &self, const Tensor &vec){
-  long int m = self.size(0);
-  long int n = self.size(1);
-
-  Tensor mv = at::empty({m}, vec.options());
-  run_hbm_pim(m, n, self, vec, mv);
-
-  return mv;
+Tensor Yonsei::yonsei(Tensor &result, const Tensor &self, const Tensor &vec){
+  run_hbm_pim(result, self, vec);
+  return result;
 }
 
-void Yonsei::run_hbm_pim(long int m, long int n, const Tensor &self, const Tensor &vec, Tensor &mv) {
+void Yonsei::run_hbm_pim(Tensor &result, const Tensor &self, const Tensor &vec) {
 // similar to `TEST_F(PIMKernelFixture, gemv)` function in `KernelTestCases.h`
   std::shared_ptr<MultiChannelMemorySystem> mem = make_shared<MultiChannelMemorySystem>(
     "./third_party/pim-sim/ini/HBM2_samsung_2M_16B_x64.ini", // deviceIniFilename
-    "./third_party/pim-sim/system_hbm_64ch.ini", // systemIniFilename
+    "./third_party/pim-sim/system_hbm_1ch.ini", // systemIniFilename
     ".", // pwd
     "example_app", // traceFilename
     256 * 64 * 2 // megsOfMemory
@@ -37,8 +32,10 @@ void Yonsei::run_hbm_pim(long int m, long int n, const Tensor &self, const Tenso
   std::shared_ptr<PIMKernel> kernel = make_shared<PIMKernel>(mem, NUM_PIM_CHAN, NUM_PIM_RANK);
 
   uint32_t batch_size = 1;
-  uint32_t output_dim = 4096;
-  uint32_t input_dim = 1024;
+  // uint32_t output_dim = 4096;
+  // uint32_t input_dim = 128;
+  uint32_t output_dim = self.size(0);
+  uint32_t input_dim  = self.size(1);
 
   BurstType *data_m_burst = new BurstType[output_dim * (input_dim / HBM_PIM_SIMD_WIDTH)];
   // <<<<<<< similar to `PIMKernel::preloadGemv` function
@@ -100,6 +97,9 @@ void Yonsei::run_hbm_pim(long int m, long int n, const Tensor &self, const Tenso
   int num_jump_of_odd_bank = kernel->num_grfB_ * floor(num_input_tiles / 2) - 1;
   pim_cmds =
       PIMCmdGen::getPIMCmds(KernelType::GEMV, 0, num_jump_of_odd_bank, num_jump_of_even_bank);
+  // for (int i = 0; i < pim_cmds.size(); ++i)
+  //   printf("yonsei %x %s\n", pim_cmds[i].toInt(), pim_cmds[i].toStr().c_str());
+
   kernel->setControl(&(kernel->bst_hab_pim_), true, kernel->getToggleCond(), false, true);
   kernel->parkIn();
   kernel->changePIMMode(dramMode::SB, dramMode::HAB);
@@ -229,7 +229,7 @@ void Yonsei::run_hbm_pim(long int m, long int n, const Tensor &self, const Tenso
 
   for (int x = 0; x < (output_dim * batch_size); ++x) {
     // printf("yonsei x %d sum %f batch %s\n", x, convertH2F(data_mv_burst[x].fp16ReduceSum()), data_mv_burst[x].fp16ToStr().c_str());
-    *(mv.mutable_data_ptr<float>() + x) = convertH2F(data_mv_burst[x].fp16ReduceSum());
+    *(result.mutable_data_ptr<float>() + x) = convertH2F(data_mv_burst[x].fp16ReduceSum());
     // printf("yonsei x %d rst %f %f\n", x, convertH2F(data_mv_burst[x].fp16ReduceSum()), *(mv.const_data_ptr<float>() + x));
   }
 
