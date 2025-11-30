@@ -33,7 +33,7 @@ index 6c095680733..3c3fd357e35 100644
  endif()
  
 diff --git a/aten/src/ATen/native/Blas.cpp b/aten/src/ATen/native/Blas.cpp
-index 49366151ae6..a0c48df1a83 100644
+index 49366151ae6..b69defa1da2 100644
 --- a/aten/src/ATen/native/Blas.cpp
 +++ b/aten/src/ATen/native/Blas.cpp
 @@ -35,6 +35,8 @@
@@ -49,7 +49,7 @@ index 49366151ae6..a0c48df1a83 100644
  
  
  TORCH_IMPL_FUNC(addmv_out_cpu)(const Tensor &self, const Tensor &mat, const Tensor &vec, const Scalar& beta_, const Scalar& alpha_, const Tensor& result) {
-+  // yeonan
++  // yonsei
    c10::MaybeOwned<Tensor> self_ = expand_size(self, {mat.size(0)});
    auto betaval = beta_.toComplexDouble();
    if (mat.numel() == 0) {
@@ -57,40 +57,33 @@ index 49366151ae6..a0c48df1a83 100644
          return;
        }
  
-+      // yeonan
++      // yonsei
        auto r_stride = result.stride(0);
        AT_DISPATCH_ALL_TYPES_AND_COMPLEX_AND2(kBFloat16, kHalf, mat.scalar_type(), "addmv_impl_cpu", [&] {
          auto beta = beta_.to<scalar_t>();
-@@ -131,11 +135,20 @@ Tensor &mv_out(const Tensor &self, const Tensor &vec, Tensor& result) {
- }
- 
- Tensor mv(const Tensor &self, const Tensor &vec) {
-+  // yeonan
-   Tensor result = at::empty({self.size(0)}, vec.options());
-   //inplace version is more efficient if we can use it
+@@ -136,6 +140,13 @@ Tensor mv(const Tensor &self, const Tensor &vec) {
    return at::addmv_(result, self, vec, 0, 1);
  }
  
 +Tensor mv_yonsei(const Tensor &self, const Tensor &vec) {
-+  // yeonan
-+  at::native::Yonsei *yonsei = new at::native::Yonsei();
-+  Tensor result = yonsei->yonsei(self, vec);
-+  delete yonsei;
-+  return result;
++  // yonsei
++  at::native::Yonsei yonsei;
++  Tensor result = at::empty({self.size(0)}, vec.options());
++  return yonsei.yonsei(result, self, vec);
 +}
 +
  static inline void dot_check(const Tensor& self, const Tensor& other) {
    TORCH_CHECK(
        self.dim() == 1 && other.dim() == 1,
 diff --git a/aten/src/ATen/native/BlasKernel.cpp b/aten/src/ATen/native/BlasKernel.cpp
-index 5f3976bd18d..dadc2b8daba 100644
+index 5f3976bd18d..1b7f8e434fa 100644
 --- a/aten/src/ATen/native/BlasKernel.cpp
 +++ b/aten/src/ATen/native/BlasKernel.cpp
 @@ -544,6 +544,7 @@ void gemv(char trans, int64_t m, int64_t n, scalar_t alpha, const scalar_t *a, i
  
  #if AT_BUILD_WITH_BLAS()
    if (blas_impl::gemv_use_fast_path<scalar_t>(trans, m, n, alpha, lda, incx, beta, incy)) {
-+    // yeonan
++    // yonsei
      TORCH_CHECK(lda >= std::max<int64_t>(1L, m), "lda should be at least max(1,", m, "), but have ", lda);
      int i_m = (int)m;
      int i_n = (int)n;
@@ -110,13 +103,13 @@ index abb061afc5c..2bd53ffa664 100644
    dispatch:
      CompositeExplicitAutograd: mv_out
 diff --git a/torch/csrc/stub.c b/torch/csrc/stub.c
-index fb132203fb8..48766d647fb 100644
+index fb132203fb8..25a73a726e0 100644
 --- a/torch/csrc/stub.c
 +++ b/torch/csrc/stub.c
 @@ -11,5 +11,6 @@ __attribute__((visibility("default"))) PyObject* PyInit__C(void);
  
  PyMODINIT_FUNC PyInit__C(void)
  {
-+  // yeonan
++  // yonsei
    return initModule();
  }
