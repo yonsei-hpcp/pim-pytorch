@@ -6,7 +6,5 @@ REPO_DIR=$(realpath $REPO_DIR)
 
 #######
 
-source $REPO_DIR/miniconda3/bin/activate
-conda activate pim-pytorch
-
-python $REPO_DIR/src/gemv.py
+cd $REPO_DIR/third_party/pim-sim
+./sim --gtest_filter=PIMKernelFixture.gemv
