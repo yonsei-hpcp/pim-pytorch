@@ -23,3 +23,6 @@ clean-pim-sim:
 
 run-pytorch:
 	./util/run-pytorch.sh
+
+run-pim-sim:
+	./util/run-pim-sim.sh
