@@ -27,7 +27,7 @@ print("pim gemv rst:", mv_pim)
 print()
 
 
-err_sum = 0
+err_sum = 0.0
 for i in range(m):
   true_val = mv_cpu[i]
   pred_val = mv_pim[i]
