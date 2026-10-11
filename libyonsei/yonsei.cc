@@ -50,6 +50,8 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
 
   kernel.run();
 
+  printf("mem cycles: %lu\n", (unsigned long)mem->currentClockCycle);
+
 #if 0
   for (unsigned i = 0; i < partial_sum_bst.size(); i++) {
     printf("[%u] %s\n", i, partial_sum_bst[i].fp16ToStr().c_str());
