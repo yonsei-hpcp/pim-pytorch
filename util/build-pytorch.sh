@@ -15,4 +15,5 @@ pip install --group dev
 
 # install pytorch
 export CMAKE_PREFIX_PATH=$REPO_DIR"/miniconda3/envs/pim-pytorch"
+export MAX_JOBS=16
 python -m pip install --no-build-isolation -v -e .
