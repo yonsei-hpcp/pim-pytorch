@@ -1,7 +1,8 @@
+import os
 import torch
 
-m = 1024
-n = 1024
+m, n = map(int, os.getenv("GEMV_SIZE", "1024x1024").split("x"))
+
 thr = 0.02
 
 mat = torch.randn(m, n)
@@ -20,7 +21,8 @@ mv_cpu = torch.mv(mat, vec)
 print("cpu gemv rst:", mv_cpu)
 print()
 
-mv_pim = torch.mv_yonsei(mat, vec, channels=torch.tensor(range(32), dtype=torch.uint32))
+num_channels = int(os.getenv("GEMV_NUM_CHANNELS", "32"))
+mv_pim = torch.mv_yonsei(mat, vec, channels=torch.tensor(range(num_channels), dtype=torch.uint32))
 
 # print("pim gemv size:", mv_pim.size())
 print("pim gemv rst:", mv_pim)

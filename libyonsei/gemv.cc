@@ -1,7 +1,7 @@
 #include <cassert>
 
-#include "gemv.hh"
 #include "Burst.h"
+#include "gemv.hh"
 
 namespace pimsim {
 
@@ -75,21 +75,27 @@ void GeMV::copyWeight(DRAMSim::MultiChannelMemorySystem &mem, uint64_t dst,
                       const std::vector<DRAMSim::BurstType> &weight_bst) const {
   assert(weight_bst.size() == weight_bst_height * weight_bst_width);
 
-  for (unsigned i = 0; i < weight_bst_height; i++) {
-    for (unsigned j = 0; j < weight_bst_width; j++) {
-      auto [ch_i, bank, row, col] = weightIdxToAddr(i, j * ElementsPerBurst);
+  for (unsigned gi = 0; gi < grid_height; gi++) {
+    for (unsigned gj = 0; gj < grid_width; gj++) {
+      for (unsigned li = 0; li < TileHeight; li++) {
+        for (unsigned lj = 0; lj < TileWidth; lj += ElementsPerBurst) {
+          unsigned i = gi * TileHeight + li;
+          unsigned j = gj * TileWidth + lj;
+          auto [ch_i, bank, row, col] = weightIdxToAddr(i, j);
 
-      assert(addrToWeightIdx(ch_i, bank, row, col) ==
-             std::make_pair(i, j * ElementsPerBurst));
+          assert(addrToWeightIdx(ch_i, bank, row, col) == std::make_pair(i, j));
 
-      uint64_t addr = dst + Kernel::genAddr(channels[ch_i], bank, row, col);
-      const BurstType &bst = weight_bst[i * weight_bst_width + j];
+          uint64_t addr = dst + Kernel::genAddr(channels[ch_i], bank, row, col);
+          const BurstType &bst =
+              weight_bst[i * weight_bst_width + j / ElementsPerBurst];
 
-      mem.addTransaction(true, addr, const_cast<BurstType *>(&bst));
+          mem.addTransaction(true, addr, const_cast<BurstType *>(&bst));
 
 #if 0
       printf("[%u][%u] %s\n", i, j, bst.fp16ToStr().c_str());
 #endif
+        }
+      }
     }
   }
 
