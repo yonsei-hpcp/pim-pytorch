@@ -18,7 +18,7 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
   std::shared_ptr<DRAMSim::MultiChannelMemorySystem> mem =
       make_shared<DRAMSim::MultiChannelMemorySystem>(
           "third_party/pim-sim/ini/HBM2_samsung_2M_16B_x64.ini",
-#if 1
+#if 0
           "system_hbm_64ch.ini",
 #else
           "third_party/pim-sim/system_hbm_64ch.ini",
