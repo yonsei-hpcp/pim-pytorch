@@ -1,0 +1,8 @@
+Bootstrap: docker
+From: ubuntu:26.04
+
+%post
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get -y update
+  apt-get -y install cmake g++ git make libgtest-dev scons wget
+  git config --system --add safe.directory "*"
