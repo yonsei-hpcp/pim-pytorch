@@ -1,4 +1,5 @@
 *.swp
 libyonsei/build
 miniconda3/
+pim-pytorch.sif
 third_party/PATCHED_PIM_PYTORCH
