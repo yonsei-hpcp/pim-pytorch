@@ -1,4 +1,6 @@
 *.swp
+.cache
+.conda
 libyonsei/build
 miniconda3/
 pim-pytorch.sif
