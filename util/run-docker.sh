@@ -6,4 +6,4 @@ REPO_DIR=$(realpath $REPO_DIR)
 
 #######
 
-docker run -it --rm -v "$PWD:$PWD" --user "$(id -u):$(id -g)" --workdir "$PWD" "$USER/pim-pytorch" "$@"
+docker run -it --rm -v "$PWD:$PWD" --user "$(id -u):$(id -g)" -e HOME="$PWD" --workdir "$PWD" "$USER/pim-pytorch" "$@"

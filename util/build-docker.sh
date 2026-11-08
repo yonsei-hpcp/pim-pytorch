@@ -6,4 +6,4 @@ REPO_DIR=$(realpath $REPO_DIR)
 
 #######
 
-docker build -t $USER/pim-pytorch ./
+docker build --no-cache --pull -t $USER/pim-pytorch ./
