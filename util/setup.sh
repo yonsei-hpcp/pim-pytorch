@@ -19,7 +19,7 @@ if [ ! -f ${SIMPLE_SEMAPHORE} ]; then
 fi
 
 # install miniconda and create a new environment
-if [ ! -d $REPO_DIR/miniconda3 ]; then
+if [ ! -f $REPO_DIR/miniconda3/bin/activate ]; then
   mkdir -p $REPO_DIR/miniconda3;
   wget https://repo.anaconda.com/miniconda/Miniconda3-py310_25.1.1-0-Linux-x86_64.sh -O $REPO_DIR/miniconda3/miniconda.sh;
   bash $REPO_DIR/miniconda3/miniconda.sh -b -u -p $REPO_DIR/miniconda3;
