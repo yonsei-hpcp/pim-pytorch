@@ -6,4 +6,4 @@ REPO_DIR=$(realpath $REPO_DIR)
 
 #######
 
-apptainer exec --bind $PWD --pwd $PWD $REPO_DIR/pim-pytorch.sif "$@"
+apptainer exec --home "$PWD" --pwd "$PWD" $REPO_DIR/pim-pytorch.sif "$@"
