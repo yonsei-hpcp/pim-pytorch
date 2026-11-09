@@ -6,4 +6,4 @@ REPO_DIR=$(realpath $REPO_DIR)
 
 #######
 
-docker build --no-cache --pull -t $USER/pim-pytorch ./
+apptainer exec --bind $PWD --pwd $PWD $REPO_DIR/pim-pytorch.sif "$@"
