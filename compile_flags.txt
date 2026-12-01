@@ -1,0 +1,9 @@
+-xc++
+-std=c++17
+-I./third_party/pim-sim/src
+-I./third_party/pim-sim/lib
+-I./third_party/pim-sim/tools
+-I./third_party/pytorch
+-I./third_party/pytorch/build
+-I./third_party/pytorch/aten/src
+-I./third_party/pytorch/build/aten/src

@@ -6,7 +6,4 @@ REPO_DIR=$(realpath $REPO_DIR)
 
 #######
 
-docker run -it --rm -v $PWD:$PWD --workdir $PWD $USER/pim-pytorch $*
-
-# change the owner of the repository
-docker run -it --rm -v $PWD:$PWD --workdir $PWD $USER/pim-pytorch bash -c "chown -R $(id -u $USER):$(id -g $USER) ./"
+docker run -it --rm -v "$PWD:$PWD" --user "$(id -u):$(id -g)" -e HOME="$PWD" --workdir "$PWD" "$USER/pim-pytorch" "$@"

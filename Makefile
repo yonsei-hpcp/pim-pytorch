@@ -1,16 +1,20 @@
 all:
 	./util/setup.sh
-	./util/build-pytorch.sh
 	./util/build-pim-sim.sh
+	./util/build-libyonsei.sh
+	./util/build-pytorch.sh
 
 setup:
 	./util/setup.sh
 
-build-pytorch:
-	./util/build-pytorch.sh
+build-libyonsei:
+	./util/build-libyonsei.sh
 
 build-pim-sim:
 	./util/build-pim-sim.sh
+
+build-pytorch:
+	./util/build-pytorch.sh
 
 clean-pytorch:
 	cd ./third_party/pytorch && rm -rf build/

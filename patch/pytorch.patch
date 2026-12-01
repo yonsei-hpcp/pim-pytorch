@@ -1,115 +1,33 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index ce7890f002d..49f653de088 100644
+index ce7890f002d..30333bb549f 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1028,7 +1028,7 @@ if(NOT MSVC)
-   string(APPEND CMAKE_CXX_FLAGS " -Wall")
-   string(APPEND CMAKE_CXX_FLAGS " -Wextra")
-   append_cxx_flag_if_supported("-Werror=return-type" CMAKE_CXX_FLAGS)
--  append_cxx_flag_if_supported("-Werror=non-virtual-dtor" CMAKE_CXX_FLAGS)
-+  # append_cxx_flag_if_supported("-Werror=non-virtual-dtor" CMAKE_CXX_FLAGS)
-   append_cxx_flag_if_supported("-Werror=braced-scalar-init" CMAKE_CXX_FLAGS)
-   append_cxx_flag_if_supported("-Werror=range-loop-construct" CMAKE_CXX_FLAGS)
-   append_cxx_flag_if_supported("-Werror=bool-operation" CMAKE_CXX_FLAGS)
-diff --git a/aten/src/ATen/CMakeLists.txt b/aten/src/ATen/CMakeLists.txt
-index 6c095680733..3c3fd357e35 100644
---- a/aten/src/ATen/CMakeLists.txt
-+++ b/aten/src/ATen/CMakeLists.txt
-@@ -98,6 +98,8 @@ file(GLOB native_vulkan_cpp "native/vulkan/*.cpp" "native/vulkan/api/*.cpp" "nat
- 
- file(GLOB native_eigen_cpp "native/sparse/eigen/*.cpp")
- 
-+file(GLOB native_pim_sim_cpp "native/pim-sim/*.cpp")
-+
- # Metal
- file(GLOB metal_h "metal/*.h")
- file(GLOB metal_cpp "metal/*.cpp")
-@@ -356,6 +358,7 @@ else()
-     ${native_transformers_cpp}
-     ${native_utils_cpp} ${native_xnnpack} ${generated_sources} ${core_generated_sources}
-     ${ATen_CPU_SRCS} ${ATen_QUANTIZED_SRCS} ${ATen_NNAPI_SRCS} ${cpu_kernel_cpp}
-+    ${native_pim_sim_cpp}
-   )
+@@ -1238,9 +1238,12 @@ if(ANDROID AND (NOT ANDROID_DEBUG_SYMBOLS))
  endif()
  
-diff --git a/aten/src/ATen/native/Blas.cpp b/aten/src/ATen/native/Blas.cpp
-index 49366151ae6..b69defa1da2 100644
---- a/aten/src/ATen/native/Blas.cpp
-+++ b/aten/src/ATen/native/Blas.cpp
-@@ -35,6 +35,8 @@
- #include <ATen/ops/matmul.h>
- #endif
+ if(NOT APPLE AND UNIX)
+-  list(APPEND Caffe2_DEPENDENCY_LIBS dl)
++  list(APPEND Caffe2_PUBLIC_DEPENDENCY_LIBS dl)
+ endif()
  
-+#include <ATen/native/yonsei.h>
++link_directories(../../libyonsei/build)
++list(APPEND Caffe2_PUBLIC_DEPENDENCY_LIBS yonsei)
 +
- namespace at::meta {
- TORCH_META_FUNC(addmv)(const Tensor &self, const Tensor &mat, const Tensor &vec, const Scalar& beta, const Scalar& alpha) {
-   TORCH_CHECK((mat.dim() == 2 && vec.dim() == 1 && self.dim() <= 1),
-@@ -66,6 +68,7 @@ static constexpr inline bool lda_cond(int64_t m, int64_t n, int64_t lda) {
- 
- 
- TORCH_IMPL_FUNC(addmv_out_cpu)(const Tensor &self, const Tensor &mat, const Tensor &vec, const Scalar& beta_, const Scalar& alpha_, const Tensor& result) {
-+  // yonsei
-   c10::MaybeOwned<Tensor> self_ = expand_size(self, {mat.size(0)});
-   auto betaval = beta_.toComplexDouble();
-   if (mat.numel() == 0) {
-@@ -95,6 +98,7 @@ TORCH_IMPL_FUNC(addmv_out_cpu)(const Tensor &self, const Tensor &mat, const Tens
-         return;
-       }
- 
-+      // yonsei
-       auto r_stride = result.stride(0);
-       AT_DISPATCH_ALL_TYPES_AND_COMPLEX_AND2(kBFloat16, kHalf, mat.scalar_type(), "addmv_impl_cpu", [&] {
-         auto beta = beta_.to<scalar_t>();
-@@ -136,6 +140,13 @@ Tensor mv(const Tensor &self, const Tensor &vec) {
-   return at::addmv_(result, self, vec, 0, 1);
- }
- 
-+Tensor mv_yonsei(const Tensor &self, const Tensor &vec) {
-+  // yonsei
-+  at::native::Yonsei yonsei;
-+  Tensor result = at::empty({self.size(0)}, vec.options());
-+  return yonsei.yonsei(result, self, vec);
-+}
-+
- static inline void dot_check(const Tensor& self, const Tensor& other) {
-   TORCH_CHECK(
-       self.dim() == 1 && other.dim() == 1,
-diff --git a/aten/src/ATen/native/BlasKernel.cpp b/aten/src/ATen/native/BlasKernel.cpp
-index 5f3976bd18d..1b7f8e434fa 100644
---- a/aten/src/ATen/native/BlasKernel.cpp
-+++ b/aten/src/ATen/native/BlasKernel.cpp
-@@ -544,6 +544,7 @@ void gemv(char trans, int64_t m, int64_t n, scalar_t alpha, const scalar_t *a, i
- 
- #if AT_BUILD_WITH_BLAS()
-   if (blas_impl::gemv_use_fast_path<scalar_t>(trans, m, n, alpha, lda, incx, beta, incy)) {
-+    // yonsei
-     TORCH_CHECK(lda >= std::max<int64_t>(1L, m), "lda should be at least max(1,", m, "), but have ", lda);
-     int i_m = (int)m;
-     int i_n = (int)n;
+ # Prefix path to Caffe2 headers. If a directory containing installed Caffe2
+ # headers was inadvertently added to the list of include directories, prefixing
+ # PROJECT_SOURCE_DIR means this source tree always takes precedence.
 diff --git a/aten/src/ATen/native/native_functions.yaml b/aten/src/ATen/native/native_functions.yaml
-index abb061afc5c..2bd53ffa664 100644
+index abb061afc5c..eb91537cd12 100644
 --- a/aten/src/ATen/native/native_functions.yaml
 +++ b/aten/src/ATen/native/native_functions.yaml
-@@ -4344,6 +4344,10 @@
-     CompositeExplicitAutograd: mv
-     SparseCPU, SparseCUDA: mv_sparse
+@@ -652,6 +652,10 @@
+     SparseCsrCPU: addmv_out_sparse_compressed
+     SparseCsrCUDA: addmv_out_sparse_compressed_cuda
  
-+- func: mv_yonsei(Tensor self, Tensor vec) -> Tensor
++- func: mv_yonsei(Tensor self, Tensor vec, *, Tensor? channels=None) -> Tensor
 +  dispatch:
 +    CompositeExplicitAutograd: mv_yonsei
 +
- - func: mv.out(Tensor self, Tensor vec, *, Tensor(a!) out) -> Tensor(a!)
+ - func: addr(Tensor self, Tensor vec1, Tensor vec2, *, Scalar beta=1, Scalar alpha=1) -> Tensor
+   variants: function, method
    dispatch:
-     CompositeExplicitAutograd: mv_out
-diff --git a/torch/csrc/stub.c b/torch/csrc/stub.c
-index fb132203fb8..25a73a726e0 100644
---- a/torch/csrc/stub.c
-+++ b/torch/csrc/stub.c
-@@ -11,5 +11,6 @@ __attribute__((visibility("default"))) PyObject* PyInit__C(void);
- 
- PyMODINIT_FUNC PyInit__C(void)
- {
-+  // yonsei
-   return initModule();
- }
