@@ -4,9 +4,24 @@
 
 namespace pimsim {
 
+std::unique_ptr<PIMAddrManager> Kernel::addr_mgr;
+
 Kernel::Kernel(std::shared_ptr<DRAMSim::MultiChannelMemorySystem> mem_)
     : mem(std::move(mem_)) {
   bst_zero.set((uint32_t)0);
+  addr_mgr = std::make_unique<PIMAddrManager>(NumChannels, 1);
+  assert(addr_mgr->num_chans_ == NumChannels);
+  assert(addr_mgr->num_banks_ == NumBanks);
+  assert(addr_mgr->num_cols_per_bl_ == NumCols);
+  assert(addr_mgr->num_ranks_ == 1);
+}
+
+uint64_t Kernel::genAddr(unsigned ch, unsigned bank, unsigned row,
+                         unsigned col) {
+  assert(addr_mgr && "construct a Kernel before generating addresses");
+  unsigned banks_per_bg = addr_mgr->num_banks_ / addr_mgr->num_bank_groups_;
+  return addr_mgr->addrGen(ch, 0, bank / banks_per_bg, bank % banks_per_bg,
+                           row, col);
 }
 
 void Kernel::parkIn(unsigned ch) {

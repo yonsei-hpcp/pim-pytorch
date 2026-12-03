@@ -6,6 +6,7 @@
 
 #include "Burst.h"
 #include "MultiChannelMemorySystem.h"
+#include "tests/KernelAddrGen.h"
 
 namespace pimsim {
 
@@ -42,14 +43,11 @@ public:
   static constexpr uint64_t ABMR = 0x27ff;
   static constexpr uint64_t SBMR = 0x2fff;
 
-  static inline constexpr uint64_t genAddr(unsigned ch, unsigned bank,
-                                           unsigned row, unsigned col) {
-    return (((((((uint64_t)row << ColBits) | (uint64_t)col) << BankBits) |
-              (uint64_t)bank)
-             << ChannelBits) |
-            (uint64_t)ch)
-           << OffsetBits;
-  }
+  // Encodes (ch, bank, row, col) into a physical address with the inverse of the
+  // simulator's ADDRESS_MAPPING_SCHEME. Valid once a Kernel has been constructed
+  // (the simulator configuration must be loaded first).
+  static uint64_t genAddr(unsigned ch, unsigned bank, unsigned row,
+                          unsigned col);
 
 private:
   std::shared_ptr<DRAMSim::MultiChannelMemorySystem> mem;
@@ -58,6 +56,8 @@ private:
   DRAMSim::BurstType bst_zero;
 
   std::deque<DRAMSim::BurstType> tmp_bst;
+
+  static std::unique_ptr<PIMAddrManager> addr_mgr;
 };
 
 } // namespace pimsim
