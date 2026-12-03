@@ -1,5 +1,6 @@
 #include <cstdio>
 #include <vector>
+#include <cmath>
 #include <cstdlib>
 
 std::vector<float> mv_yonsei(const std::vector<float> &weight,
@@ -7,12 +8,16 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
                              const std::vector<unsigned> &channels);
 
 int main() {
-  const unsigned weight_width = 1024;
-  const unsigned weight_height = 1024;
+  // GEMV_SIZE=<height>x<width>, GEMV_NUM_CHANNELS=<n>, as in src/gemv.py
+  unsigned weight_height = 1024, weight_width = 1024, num_channels = 32;
+  if (const char *s = std::getenv("GEMV_SIZE"))
+    std::sscanf(s, "%ux%u", &weight_height, &weight_width);
+  if (const char *s = std::getenv("GEMV_NUM_CHANNELS"))
+    num_channels = std::atoi(s);
 
   std::vector<float> weight(weight_width * weight_height);
   for (unsigned i = 0; i < weight_height; i++) {
-    for (unsigned j = 0; j < weight_height; j++) {
+    for (unsigned j = 0; j < weight_width; j++) {
       weight[i * weight_width + j] =
           (float)(weight_height + i) / (weight_width + j);
     }
@@ -32,7 +37,7 @@ int main() {
 
 
   std::vector<unsigned> channels;
-  for (unsigned i = 0; i < 32; i++) {
+  for (unsigned i = 0; i < num_channels; i++) {
     channels.push_back(i);
   }
 
