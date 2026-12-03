@@ -4,7 +4,7 @@ REPO_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 REPO_DIR=$REPO_DIR/../
 REPO_DIR=$(realpath $REPO_DIR)
 
-SIMPLE_SEMAPHORE=$REPO_DIR/third_party/PATCHED_PIM_PYTORCH
+# SIMPLE_SEMAPHORE=$REPO_DIR/third_party/PATCHED_PIM_PYTORCH
 
 #######
 
@@ -12,11 +12,11 @@ SIMPLE_SEMAPHORE=$REPO_DIR/third_party/PATCHED_PIM_PYTORCH
 git submodule sync
 git submodule update --init --recursive
 
-# apply patch for third-parties
-if [ ! -f ${SIMPLE_SEMAPHORE} ]; then
-  $REPO_DIR/util/apply-patch.sh
-  touch ${SIMPLE_SEMAPHORE}
-fi
+# # apply patch for third-parties
+# if [ ! -f ${SIMPLE_SEMAPHORE} ]; then
+#   $REPO_DIR/util/apply-patch.sh
+#   touch ${SIMPLE_SEMAPHORE}
+# fi
 
 # install miniconda and create a new environment
 if [ ! -f $REPO_DIR/miniconda3/bin/activate ]; then
