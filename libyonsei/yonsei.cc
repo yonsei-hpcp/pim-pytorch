@@ -1,4 +1,5 @@
 #include <cassert>
+#include <cstdlib>
 #include <memory>
 #include <unordered_set>
 #include <vector>
@@ -15,14 +16,18 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
 
   assert(weight.size() == weight_height * weight_width);
 
+  // PIM_SYSTEM_INI overrides the system ini (as in pim-sim's PIMXferFixture)
+  const char *system_ini = std::getenv("PIM_SYSTEM_INI");
+  if (!system_ini)
+#if 0
+    system_ini = "system_hbm_64ch.ini";
+#else
+    system_ini = "third_party/pim-sim/system_hbm_64ch.ini";
+#endif
+
   std::shared_ptr<DRAMSim::MultiChannelMemorySystem> mem =
       make_shared<DRAMSim::MultiChannelMemorySystem>(
-          "third_party/pim-sim/ini/HBM2_samsung_2M_16B_x64.ini",
-#if 0
-          "system_hbm_64ch.ini",
-#else
-          "third_party/pim-sim/system_hbm_64ch.ini",
-#endif
+          "third_party/pim-sim/ini/HBM2_samsung_2M_16B_x64.ini", system_ini,
           ".", "gemv", 256 * 64);
 
   pimsim::Kernel kernel(mem);
