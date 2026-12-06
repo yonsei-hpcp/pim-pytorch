@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(PIM_SIM_ROOT ../third_party/pim-sim)
 
-add_library(yonsei SHARED gemv.cc kernel.cc yonsei.cc)
+add_library(yonsei SHARED dram_buf.cc gemv.cc kernel.cc yonsei.cc)
 
 target_include_directories(yonsei
   PUBLIC
