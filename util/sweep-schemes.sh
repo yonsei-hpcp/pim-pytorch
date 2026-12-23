@@ -24,10 +24,20 @@ for dram_buf in $DRAM_BUFS; do
       for scheme in $SCHEMES; do
         out="$(ADDRESS_MAPPING_SCHEME="$scheme" GEMV_SIZE="$size" GEMV_NUM_CHANNELS="$ch" \
           GEMV_DRAM_BUF="$dram_buf" "$REPO_DIR/util/run-pytorch.sh" 2>&1)"
-        if grep -q "PASSED" <<< "$out"; then
+        rc=$?
+        # PASSED/FAILED is gemv.py's accuracy check, if it prints one; DONE means the
+        # run finished without printing a verdict, so the accuracy is unchecked.
+        # UNSUPPORTED means the scheme puts a DRAM buffer outside its rows (see
+        # DRAMBuffer::check). ERROR means the run itself died, so show why
+        if [ $rc -eq 0 ] && grep -q "PASSED" <<< "$out"; then
           result=PASSED
-        elif grep -q "^total: " <<< "$out"; then
+        elif [ $rc -eq 0 ] && grep -q "FAILED" <<< "$out"; then
           result=FAILED
+          status=1
+        elif [ $rc -eq 0 ] && grep -q "^total: " <<< "$out"; then
+          result=DONE
+        elif grep -q "bursts fall outside rows" <<< "$out"; then
+          result=UNSUPPORTED
         else
           result=ERROR
           status=1

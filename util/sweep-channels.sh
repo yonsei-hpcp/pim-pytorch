@@ -14,13 +14,17 @@ status=0
 for size in $SIZES; do
   for ch in $CHANNELS; do
     out="$(GEMV_SIZE="$size" GEMV_NUM_CHANNELS="$ch" "$REPO_DIR/util/run-pytorch.sh" 2>&1)"
-    # PASSED/FAILED is gemv.py's accuracy check; ERROR means the run itself died
-    # (e.g. torch fails to import outside the image), so show why
-    if grep -q "PASSED" <<< "$out"; then
+    rc=$?
+    # PASSED/FAILED is gemv.py's accuracy check, if it prints one; DONE means the run
+    # finished without printing a verdict, so the accuracy is unchecked. ERROR means
+    # the run itself died (e.g. torch fails to import outside the image), so show why
+    if [ $rc -eq 0 ] && grep -q "PASSED" <<< "$out"; then
       result=PASSED
-    elif grep -q "^total: " <<< "$out"; then
+    elif [ $rc -eq 0 ] && grep -q "FAILED" <<< "$out"; then
       result=FAILED
       status=1
+    elif [ $rc -eq 0 ] && grep -q "^total: " <<< "$out"; then
+      result=DONE
     else
       result=ERROR
       status=1
