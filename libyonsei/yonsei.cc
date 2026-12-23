@@ -1,4 +1,5 @@
 #include <cassert>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
@@ -10,6 +11,12 @@
 #include "dram_buf.hh"
 #include "gemv.hh"
 #include "kernel.hh"
+
+// "<name>: <cycles>"; util/sweep-*.sh parse these lines
+static void report(const char *name, uint64_t cycles) {
+  fprintf(stdout, "%s: %lu\n", name, (unsigned long)cycles);
+  fflush(stdout);
+}
 
 std::vector<float> mv_yonsei(const std::vector<float> &weight,
                              const std::vector<float> &input,
@@ -89,7 +96,7 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
   if (dram_buf) {
     weight_buf.read(*mem, loaded_bst);
     kernel.run();
-    printf("load_weight: %lu\n", (unsigned long)(mem->currentClockCycle - c0));
+    report("load_weight", mem->currentClockCycle - c0);
   }
 
   uint64_t cw = mem->currentClockCycle;
@@ -98,13 +105,13 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
 
   kernel.run();
   uint64_t c1 = mem->currentClockCycle;
-  printf("copy_weight: %lu\n", (unsigned long)(c1 - cw));
+  report("copy_weight", c1 - cw);
 
   gemv.runPIM(*mem, kernel, pim_partial_sum_base, pim_weight_base, input_bst);
 
   kernel.run();
   uint64_t c2 = mem->currentClockCycle;
-  printf("run_PIM: %lu\n", (unsigned long)(c2 - c1));
+  report("run_PIM", c2 - c1);
 
   auto partial_sum_bst = gemv.getPartialSum(*mem, pim_partial_sum_base);
 
@@ -112,11 +119,12 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
 
   kernel.run();
   uint64_t c3 = mem->currentClockCycle;
-  printf("copy_result: %lu\n", (unsigned long)(c3 - c2));
+  report("copy_result", c3 - c2);
 
 #if 0
   for (unsigned i = 0; i < partial_sum_bst.size(); i++) {
-    printf("[%u] %s\n", i, partial_sum_bst[i].fp16ToStr().c_str());
+    fprintf(stdout, "[%u] %s\n", i, partial_sum_bst[i].fp16ToStr().c_str());
+    fflush(stdout);
   }
 #endif
 
@@ -124,7 +132,7 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
   auto output = gemv.reducePartialSum(partial_sum_bst);
 
   if (!dram_buf) {
-    printf("total: %lu\n", (unsigned long)(c3 - c0));
+    report("total", c3 - c0);
     return output;
   }
 
@@ -135,9 +143,9 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
   output_buf.write(*mem, output_bst);
   kernel.run();
   uint64_t c4 = mem->currentClockCycle;
-  printf("store_result: %lu\n", (unsigned long)(c4 - c3));
+  report("store_result", c4 - c3);
 
-  printf("total: %lu\n", (unsigned long)(c4 - c0));
+  report("total", c4 - c0);
 
   // hand back what the output buffer holds (read back, not timed)
   std::vector<DRAMSim::BurstType> stored_bst;
