@@ -1,18 +1,4 @@
 #!/bin/bash
-#
-# Sweep the number of PIM channels used by GEMV and report the latency (in DRAM
-# cycles) of each phase. Run it inside the image (on the host, torch fails to
-# import against the host libstdc++), e.g.
-#   ./util/run-docker.sh ./util/sweep-channels.sh
-#
-# result: PASSED/FAILED is gemv.py's accuracy check (MAE < 2%), which the fp16
-# PIM output misses for large N (e.g. ~2.9% at 4096x4096) while the cycle counts
-# are still valid. ERROR means the run did not finish.
-#
-# SWEEP_CHANNELS: channel counts to run (powers of 2, <= 64). Default: 1 2 4 ... 64
-# SWEEP_SIZES:    GEMV sizes (MxN) to run. Default: 1024x1024 4096x4096
-# SWEEP_CSV:      CSV file to write. Default: sweep-channels.csv in the repo root
-# GEMV_DRAM_BUF, ADDRESS_MAPPING_SCHEME (a single scheme): passed to run-pytorch.sh
 
 REPO_DIR="$(realpath "$(dirname "$0")/..")"
 

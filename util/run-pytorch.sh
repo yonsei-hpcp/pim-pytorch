@@ -1,9 +1,4 @@
 #!/bin/bash
-#
-# ADDRESS_MAPPING_SCHEME: address mapping scheme(s) to run with, e.g. "8" or "1 4 8"
-#   (or "Scheme8"); one run per scheme. Unset: the scheme in the system ini.
-# GEMV_SIZE, GEMV_NUM_CHANNELS, GEMV_DRAM_BUF: passed through to src/gemv.py and
-#   libyonsei.
 
 REPO_DIR="$(realpath "$(dirname "$0")/..")"
 SYSTEM_INI="$REPO_DIR/third_party/pim-sim/system_hbm_64ch.ini"

@@ -1,25 +1,4 @@
 #!/bin/bash
-#
-# Sweep the address mapping scheme and report the GEMV latency (in DRAM cycles) of
-# each phase. Run it inside the image (on the host, torch fails to import against
-# the host libstdc++), e.g.
-#   ./util/run-docker.sh ./util/sweep-schemes.sh
-#
-# The PIM layout is built with the inverse of the active scheme (Kernel::genAddr),
-# so copy_weight/run_PIM/copy_result should not depend on it; the scheme matters
-# for the plain DRAM buffers of GEMV_DRAM_BUF=1 (load_weight/store_result), whose
-# spread over channels and banks is recorded in the w_*/o_* columns.
-#
-# result: PASSED/FAILED is gemv.py's accuracy check (MAE < 2%), which the fp16
-# PIM output misses for large N while the cycle counts are still valid. ERROR
-# means the run did not finish (e.g. a DRAM buffer falls outside its rows under
-# that scheme); the reason is printed to stderr.
-#
-# SWEEP_SCHEMES:   schemes to run (1-8). Default: 1 2 3 4 5 6 7 8
-# SWEEP_SIZES:     GEMV sizes (MxN). Default: 1024x1024 4096x4096
-# SWEEP_CHANNELS:  PIM channel counts (powers of 2, <= 64). Default: 64
-# SWEEP_DRAM_BUF:  GEMV_DRAM_BUF values. Default: 0 1
-# SWEEP_CSV:       CSV file to write. Default: sweep-schemes.csv in the repo root
 
 REPO_DIR="$(realpath "$(dirname "$0")/..")"
 
