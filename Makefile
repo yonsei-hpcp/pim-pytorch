@@ -28,5 +28,9 @@ clean-pim-sim:
 run-pytorch:
 	./util/run-pytorch.sh
 
+run-pytorch-2nd:
+	./util/sweep-channels.sh
+	./util/sweep-schemes.sh
+
 run-pim-sim:
 	./util/run-pim-sim.sh
