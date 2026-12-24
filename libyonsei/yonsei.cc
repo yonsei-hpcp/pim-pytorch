@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "MultiChannelMemorySystem.h"
+#include "add.hh"
 #include "dram_buf.hh"
 #include "gemv.hh"
 #include "kernel.hh"
@@ -18,14 +19,8 @@ static void report(const char *name, uint64_t cycles) {
   fflush(stdout);
 }
 
-std::vector<float> mv_yonsei(const std::vector<float> &weight,
-                             const std::vector<float> &input,
-                             const std::vector<unsigned> &channels) {
-  unsigned weight_width = input.size();
-  unsigned weight_height = weight.size() / weight_width;
-
-  assert(weight.size() == weight_height * weight_width);
-
+static std::shared_ptr<DRAMSim::MultiChannelMemorySystem>
+makeMemory(const char *name) {
   // PIM_SYSTEM_INI overrides the system ini (as in pim-sim's PIMXferFixture)
   const char *system_ini = std::getenv("PIM_SYSTEM_INI");
   if (!system_ini)
@@ -35,10 +30,20 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
     system_ini = "third_party/pim-sim/system_hbm_64ch.ini";
 #endif
 
-  std::shared_ptr<DRAMSim::MultiChannelMemorySystem> mem =
-      make_shared<DRAMSim::MultiChannelMemorySystem>(
-          "third_party/pim-sim/ini/HBM2_samsung_2M_16B_x64.ini", system_ini,
-          ".", "gemv", 256 * 64);
+  return make_shared<DRAMSim::MultiChannelMemorySystem>(
+      "third_party/pim-sim/ini/HBM2_samsung_2M_16B_x64.ini", system_ini, ".",
+      name, 256 * 64);
+}
+
+std::vector<float> mv_yonsei(const std::vector<float> &weight,
+                             const std::vector<float> &input,
+                             const std::vector<unsigned> &channels) {
+  unsigned weight_width = input.size();
+  unsigned weight_height = weight.size() / weight_width;
+
+  assert(weight.size() == weight_height * weight_width);
+
+  auto mem = makeMemory("gemv");
 
   pimsim::Kernel kernel(mem);
 
@@ -155,4 +160,39 @@ std::vector<float> mv_yonsei(const std::vector<float> &weight,
     output[i] = stored_bst[i / out_per_bst].fp32Data_[i % out_per_bst];
 
   return output;
+}
+
+std::vector<float> add_yonsei(const std::vector<float> &a,
+                              const std::vector<float> &b,
+                              const std::vector<unsigned> &channels) {
+  if (a.size() != b.size())
+    throw std::invalid_argument("add_yonsei: operand sizes differ");
+
+  auto mem = makeMemory("add");
+  pimsim::Kernel kernel(mem);
+  pimsim::Add add(channels, a.size());
+
+  auto a_bst = add.convertInput(a);
+  auto b_bst = add.convertInput(b);
+
+  uint64_t c0 = mem->currentClockCycle;
+
+  add.copyInput(*mem, pimsim::Add::Input0, a_bst);
+  add.copyInput(*mem, pimsim::Add::Input1, b_bst);
+  kernel.run();
+  uint64_t c1 = mem->currentClockCycle;
+  report("copy_input", c1 - c0);
+
+  add.runPIM(*mem, kernel);
+  kernel.run();
+  uint64_t c2 = mem->currentClockCycle;
+  report("run_PIM", c2 - c1);
+
+  auto output_bst = add.getOutput(*mem);
+  kernel.run();
+  uint64_t c3 = mem->currentClockCycle;
+  report("copy_result", c3 - c2);
+  report("total", c3 - c0);
+
+  return add.convertOutput(output_bst);
 }
