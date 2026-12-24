@@ -12,12 +12,6 @@ REPO_DIR=$(realpath $REPO_DIR)
 git submodule sync
 git submodule update --init --recursive
 
-# # apply patch for third-parties
-# if [ ! -f ${SIMPLE_SEMAPHORE} ]; then
-#   $REPO_DIR/util/apply-patch.sh
-#   touch ${SIMPLE_SEMAPHORE}
-# fi
-
 # install miniconda and create a new environment
 if [ ! -f $REPO_DIR/miniconda3/bin/activate ]; then
   mkdir -p $REPO_DIR/miniconda3;

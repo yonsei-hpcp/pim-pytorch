@@ -3,7 +3,7 @@ import torch
 
 m, n = map(int, os.getenv("GEMV_SIZE", "1024x1024").split("x"))
 
-thr = 0.02
+thr = 0.05
 
 mat = torch.randn(m, n)
 # print("matrix size:", mat.size())
