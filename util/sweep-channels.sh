@@ -13,7 +13,7 @@ echo "size,channels,$(echo $PHASES | tr ' ' ','),result" > "$CSV"
 status=0
 for size in $SIZES; do
   for ch in $CHANNELS; do
-    out="$(GEMV_SIZE="$size" GEMV_NUM_CHANNELS="$ch" "$REPO_DIR/util/run-pytorch.sh" 2>&1)"
+    out="$(GEMV_SIZE="$size" GEMV_NUM_CHANNELS="$ch" "$REPO_DIR/util/run-pytorch-gemv.sh" 2>&1)"
     rc=$?
     # PASSED/FAILED is gemv.py's accuracy check, if it prints one; DONE means the run
     # finished without printing a verdict, so the accuracy is unchecked. ERROR means

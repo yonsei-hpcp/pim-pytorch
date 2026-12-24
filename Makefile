@@ -25,8 +25,11 @@ clean-pim-sim:
 	cd ./third_party/pim-sim && rm -f .sconsign.dblite
 	cd ./third_party/pim-sim && rm -f sim
 
-run-pytorch:
-	./util/run-pytorch.sh
+run-pytorch-gemv:
+	./util/run-pytorch-gemv.sh
+
+run-pytorch-add:
+	./util/run-pytorch-add.sh
 
 run-pytorch-2nd:
 	./util/sweep-channels.sh

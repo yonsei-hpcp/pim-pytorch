@@ -23,7 +23,7 @@ for dram_buf in $DRAM_BUFS; do
     for ch in $CHANNELS; do
       for scheme in $SCHEMES; do
         out="$(ADDRESS_MAPPING_SCHEME="$scheme" GEMV_SIZE="$size" GEMV_NUM_CHANNELS="$ch" \
-          GEMV_DRAM_BUF="$dram_buf" "$REPO_DIR/util/run-pytorch.sh" 2>&1)"
+          GEMV_DRAM_BUF="$dram_buf" "$REPO_DIR/util/run-pytorch-gemv.sh" 2>&1)"
         rc=$?
         # PASSED/FAILED is gemv.py's accuracy check, if it prints one; DONE means the
         # run finished without printing a verdict, so the accuracy is unchecked.
