@@ -4,5 +4,9 @@ From: ubuntu:22.04
 %post
   export DEBIAN_FRONTEND=noninteractive
   apt-get -y update
+  # Use HTTPS: some networks cut off certain packages (e.g., g++-11) over HTTP
+  apt-get -y install ca-certificates
+  sed -i 's|http://|https://|g' /etc/apt/sources.list
+  apt-get -y update
   apt-get -y install cmake g++ git make libgtest-dev scons wget
   git config --system --add safe.directory "*"
