@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cassert>
 
 #include "kernel.hh"
@@ -93,6 +94,34 @@ void Kernel::run() {
   }
 
   tmp_bst.clear();
+}
+
+std::vector<uint64_t>
+Kernel::run(const std::vector<std::vector<unsigned>> &channel_groups) {
+  std::vector<uint64_t> done(channel_groups.size(), mem->currentClockCycle);
+  std::vector<bool> finished(channel_groups.size(), false);
+
+  auto check = [&]() {
+    for (size_t i = 0; i < channel_groups.size(); i++) {
+      if (finished[i])
+        continue;
+      finished[i] = std::all_of(
+          channel_groups[i].begin(), channel_groups[i].end(), [&](unsigned ch) {
+            return mem->channels[ch]->numOnTheFlyTransactions == 0;
+          });
+      if (finished[i])
+        done[i] = mem->currentClockCycle;
+    }
+  };
+
+  check();
+  while (mem->hasPendingTransactions()) {
+    mem->update();
+    check();
+  }
+
+  tmp_bst.clear();
+  return done;
 }
 
 } // namespace pimsim

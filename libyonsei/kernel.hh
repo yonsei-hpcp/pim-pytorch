@@ -27,6 +27,11 @@ public:
 
   void run();
 
+  // Like run(), but also returns, for each group of channels, the clock cycle at
+  // which its last transaction completed.
+  std::vector<uint64_t>
+  run(const std::vector<std::vector<unsigned>> &channel_groups);
+
   static constexpr unsigned OffsetBits = 5;
   static constexpr unsigned ChannelBits = 6;
   static constexpr unsigned BankBits = 4;

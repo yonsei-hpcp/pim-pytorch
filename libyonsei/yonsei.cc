@@ -1,10 +1,13 @@
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <stdexcept>
+#include <string>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "MultiChannelMemorySystem.h"
@@ -195,4 +198,99 @@ std::vector<float> add_yonsei(const std::vector<float> &a,
   report("total", c3 - c0);
 
   return add.convertOutput(output_bst);
+}
+
+// GeMV itself only asserts these, which a Release build drops
+static void checkGeMV(size_t weight_size, size_t width,
+                      const std::vector<unsigned> &channels,
+                      unsigned partial_sum_row, unsigned weight_row) {
+  using pimsim::GeMV;
+  using pimsim::Kernel;
+
+  if (width == 0 || weight_size == 0 || weight_size % width != 0)
+    throw std::invalid_argument("mv: bad matrix or vector size");
+
+  size_t n = channels.size();
+  if (n == 0 || (n & (n - 1)) != 0)
+    throw std::invalid_argument(
+        "mv: the number of channels must be a power of 2, got " +
+        std::to_string(n));
+  if (std::unordered_set<unsigned>(channels.begin(), channels.end()).size() != n)
+    throw std::invalid_argument("mv: duplicate channels");
+  for (unsigned ch : channels) {
+    if (ch >= Kernel::NumChannels)
+      throw std::invalid_argument("mv: channel " + std::to_string(ch) +
+                                  " is out of range [0, " +
+                                  std::to_string(Kernel::NumChannels) + ")");
+  }
+
+  // per tile and bank: 64 bursts of weight, and 16 of partial sums (odd banks)
+  size_t height = weight_size / width;
+  size_t tiles = (height + GeMV::TileHeight - 1) / GeMV::TileHeight *
+                 ((width + GeMV::TileWidth - 1) / GeMV::TileWidth);
+  size_t tiles_per_ch = (tiles + n - 1) / n;
+  size_t weight_end = weight_row + tiles_per_ch * Kernel::NumGRFA *
+                                       Kernel::NumGRFB / Kernel::NumCols;
+  size_t partial_sum_end =
+      partial_sum_row +
+      (tiles_per_ch * 2 * Kernel::NumGRFB + Kernel::NumCols - 1) /
+          Kernel::NumCols;
+  if (partial_sum_end > weight_row || weight_end > pimsim::Add::RowEnd)
+    throw std::invalid_argument(
+        "mv: the matrix does not fit in the given channels; use more channels");
+}
+
+// Runs weight * input on mv_channels and a + b on add_channels at the same time,
+// in one memory system. Neither waits for the other: each goes through copy, PIM
+// and read-back at its own pace, so only end-to-end cycles are reported.
+std::pair<std::vector<float>, std::vector<float>>
+mv_add_yonsei(const std::vector<float> &weight, const std::vector<float> &input,
+              const std::vector<float> &a, const std::vector<float> &b,
+              const std::vector<unsigned> &mv_channels,
+              const std::vector<unsigned> &add_channels) {
+  const unsigned partial_sum_row = 1, weight_row = 1000;
+
+  checkGeMV(weight.size(), input.size(), mv_channels, partial_sum_row,
+            weight_row);
+  if (a.size() != b.size())
+    throw std::invalid_argument("add: operand sizes differ");
+  for (unsigned ch : add_channels) {
+    if (std::find(mv_channels.begin(), mv_channels.end(), ch) !=
+        mv_channels.end())
+      throw std::invalid_argument("mv_add_yonsei: channel " +
+                                  std::to_string(ch) +
+                                  " is given to both mv and add");
+  }
+
+  auto mem = makeMemory("mv_add");
+  pimsim::Kernel kernel(mem);
+  pimsim::GeMV gemv(mv_channels, weight.size() / input.size(), input.size());
+  pimsim::Add add(add_channels, a.size());
+
+  auto weight_bst = gemv.convertWeight(weight);
+  auto input_bst = gemv.convertInput(input);
+  auto a_bst = add.convertInput(a);
+  auto b_bst = add.convertInput(b);
+
+  uint64_t weight_base = pimsim::Kernel::genAddr(0, 0, weight_row, 0);
+  uint64_t partial_sum_base = pimsim::Kernel::genAddr(0, 0, partial_sum_row, 0);
+
+  uint64_t c0 = mem->currentClockCycle;
+
+  // Queue everything first; barriers order the steps within each channel
+  gemv.copyWeight(*mem, weight_base, weight_bst);
+  gemv.runPIM(*mem, kernel, partial_sum_base, weight_base, input_bst);
+  auto partial_sum_bst = gemv.getPartialSum(*mem, partial_sum_base);
+
+  add.copyInput(*mem, pimsim::Add::Input0, a_bst);
+  add.copyInput(*mem, pimsim::Add::Input1, b_bst);
+  add.runPIM(*mem, kernel);
+  auto sum_bst = add.getOutput(*mem);
+
+  auto done = kernel.run({mv_channels, add_channels});
+  report("mv", done[0] - c0);
+  report("add", done[1] - c0);
+  report("total", mem->currentClockCycle - c0);
+
+  return {gemv.reducePartialSum(partial_sum_bst), add.convertOutput(sum_bst)};
 }

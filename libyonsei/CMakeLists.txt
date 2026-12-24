@@ -26,3 +26,6 @@ target_link_libraries(yonsei_test yonsei)
 
 add_executable(add_test add_test.cc)
 target_link_libraries(add_test yonsei)
+
+add_executable(mv_add_test mv_add_test.cc)
+target_link_libraries(mv_add_test yonsei)
