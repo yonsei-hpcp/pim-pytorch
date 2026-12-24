@@ -4,8 +4,6 @@ REPO_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 REPO_DIR=$REPO_DIR/../
 REPO_DIR=$(realpath $REPO_DIR)
 
-# SIMPLE_SEMAPHORE=$REPO_DIR/third_party/PATCHED_PIM_PYTORCH
-
 #######
 
 # clone all git submodules
