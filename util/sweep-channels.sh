@@ -4,10 +4,11 @@ REPO_DIR="$(realpath "$(dirname "$0")/..")"
 
 CHANNELS="${SWEEP_CHANNELS:-1 2 4 8 16 32 64}"
 SIZES="${SWEEP_SIZES:-1024x1024 4096x4096}"
-CSV="${SWEEP_CSV:-$REPO_DIR/sweep-channels.csv}"
+CSV="${SWEEP_CSV:-$REPO_DIR/rst/sweep-channels.csv}"
 
 PHASES="load_weight copy_weight run_PIM copy_result store_result total"
 
+mkdir -p "$(dirname "$CSV")"
 echo "size,channels,$(echo $PHASES | tr ' ' ','),result" > "$CSV"
 
 status=0

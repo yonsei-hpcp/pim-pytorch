@@ -6,10 +6,11 @@ SCHEMES="${SWEEP_SCHEMES:-1 2 3 4 5 6 7 8}"
 SIZES="${SWEEP_SIZES:-1024x1024 4096x4096}"
 CHANNELS="${SWEEP_CHANNELS:-64}"
 DRAM_BUFS="${SWEEP_DRAM_BUF:-0 1}"
-CSV="${SWEEP_CSV:-$REPO_DIR/sweep-schemes.csv}"
+CSV="${SWEEP_CSV:-$REPO_DIR/rst/sweep-schemes.csv}"
 
 PHASES="load_weight copy_weight run_PIM copy_result store_result total"
 
+mkdir -p "$(dirname "$CSV")"
 echo "scheme,size,channels,dram_buf,$(echo $PHASES | tr ' ' ','),w_chans,w_banks,o_chans,o_banks,result" > "$CSV"
 
 # "<name>: N B over C channels, B banks, rows [lo, hi]" -> "C,B"
