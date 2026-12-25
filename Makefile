@@ -37,6 +37,7 @@ run-pytorch-gemv-add:
 run-pytorch-2nd:
 	./util/sweep-channels.sh
 	./util/sweep-schemes.sh
+	./util/plot-sweeps.py
 
 run-pim-sim:
 	./util/run-pim-sim.sh
