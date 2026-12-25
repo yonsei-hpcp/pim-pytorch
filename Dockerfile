@@ -5,5 +5,5 @@ RUN apt-get -y update
 RUN apt-get -y install ca-certificates
 RUN sed -i 's|http://|https://|g' /etc/apt/sources.list
 RUN apt-get -y update
-RUN apt-get -y install cmake g++ git make libgtest-dev scons wget
+RUN apt-get -y install cmake g++ git make libgtest-dev python3-matplotlib python3-pandas scons wget
 RUN git config --global --add safe.directory "*"

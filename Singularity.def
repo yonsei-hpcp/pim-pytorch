@@ -8,5 +8,5 @@ From: ubuntu:22.04
   apt-get -y install ca-certificates
   sed -i 's|http://|https://|g' /etc/apt/sources.list
   apt-get -y update
-  apt-get -y install cmake g++ git make libgtest-dev scons wget
+  apt-get -y install cmake g++ git make libgtest-dev python3-matplotlib python3-pandas scons wget
   git config --system --add safe.directory "*"
