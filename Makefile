@@ -34,7 +34,7 @@ run-pytorch-add:
 run-pytorch-gemv-add:
 	./util/run-pytorch-gemv-add.sh
 
-run-pytorch-2nd:
+run-pytorch-sweep:
 	./util/sweep-channels.sh
 	./util/sweep-schemes.sh
 	./util/plot-sweeps.py
