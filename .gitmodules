@@ -1,6 +1,6 @@
 [submodule "pim-sim"]
 	path = third_party/pim-sim
-	url = https://github.com/yeonan/pim-pytorch_PIMSimulator
+	url = https://github.com/yonsei-hpcp/pim-pytorch_PIMSimulator
 [submodule "pytorch"]
 	path = third_party/pytorch
-	url = https://github.com/yeonan/pim-pytorch_pytorch
+	url = https://github.com/yonsei-hpcp/pim-pytorch_pytorch
