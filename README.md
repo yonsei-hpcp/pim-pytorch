@@ -20,6 +20,10 @@ This repository supports both Docker and Singularity
 1. To study scale-out and memory policies
 	- `./util/run-{docker,singularity}.sh make run-pytorch-sweep`
 	- Open the `png` files generated in the `rst` directory.
+	- `sweep-channels.png`:
+	  - ![](docs/sweep-channels.png)
+	- `sweep-schemes.png`:
+	  - ![](docs/sweep-schemes.png)
 
 ## 1st year (2025)
 
